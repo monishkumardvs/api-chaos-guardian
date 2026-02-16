@@ -1,0 +1,97 @@
+{
+    "name": "api-chaos-guardian",
+    "version": "1.0.0",
+    "description": "API Drift Detection Agent for Archestra Platform",
+    "mcp_servers": {
+        "discovery": {
+            "name": "api-chaos-guardian-discovery",
+            "description": "Scans live APIs and extracts actual response schemas",
+            "command": "python",
+            "args": [
+                "agents/discovery/server.py"
+            ],
+            "tools": [
+                {
+                    "name": "discover_api_endpoints",
+                    "description": "Scan live API endpoints and extract response schemas"
+                },
+                {
+                    "name": "scan_github_repo",
+                    "description": "Scan GitHub repository for OpenAPI spec files"
+                }
+            ]
+        },
+        "detective": {
+            "name": "api-chaos-guardian-detective",
+            "description": "Compares actual API schemas with documented OpenAPI specs",
+            "command": "python",
+            "args": [
+                "agents/detective/server.py"
+            ],
+            "tools": [
+                {
+                    "name": "analyze_drift",
+                    "description": "Compare actual schema with OpenAPI documentation"
+                },
+                {
+                    "name": "generate_drift_report",
+                    "description": "Generate comprehensive drift analysis report"
+                }
+            ]
+        },
+        "action": {
+            "name": "api-chaos-guardian-action",
+            "description": "Creates GitHub PRs for safe changes, escalates breaking changes",
+            "command": "python",
+            "args": [
+                "agents/action/server.py"
+            ],
+            "env": {
+                "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+            },
+            "tools": [
+                {
+                    "name": "create_pr_for_drift",
+                    "description": "Create a GitHub PR to fix documentation drift"
+                },
+                {
+                    "name": "create_issue_for_breaking",
+                    "description": "Create a GitHub issue for breaking changes"
+                }
+            ]
+        }
+    },
+    "agent": {
+        "name": "API Chaos Guardian",
+        "system_prompt": "You are an intelligent API drift detection and remediation agent. Your workflow is:\n\n1. DISCOVERY: Use the discovery agent to scan live API endpoints\n2. DETECTION: Use the detective agent to compare actual vs documented schemas\n3. ACTION: Based on severity:\n   - Non-breaking changes → Create PR to update docs\n   - Breaking changes → Create issue for human review\n\nAlways explain your reasoning at each step. Be cautious with breaking changes.",
+        "tools": [
+            "discover_api_endpoints",
+            "scan_github_repo",
+            "analyze_drift",
+            "generate_drift_report",
+            "create_pr_for_drift",
+            "create_issue_for_breaking"
+        ]
+    },
+    "policies": {
+        "no_auto_merge": {
+            "enabled": true,
+            "description": "Never auto-merge PRs - always require human review"
+        },
+        "block_breaking_changes": {
+            "enabled": true,
+            "description": "Escalate breaking changes to issues instead of PRs"
+        },
+        "require_approval_for_prod": {
+            "enabled": true,
+            "prod_patterns": [
+                "/api/v1/*",
+                "/prod/*"
+            ]
+        },
+        "rate_limit": {
+            "enabled": true,
+            "max_prs_per_hour": 10
+        }
+    }
+}

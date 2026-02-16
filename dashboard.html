@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Chaos Guardian 🛡️ - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin: 5px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            font-size: 2rem;
+        }
+
+        .workflow {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .workflow-step:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(10px);
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .step-content h3 {
+            margin-bottom: 5px;
+            font-size: 1.2rem;
+        }
+
+        .step-content p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4ade80;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .agent-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(168, 85, 247, 0.3) 100%);
+            border-left: 4px solid #a855f7;
+        }
+
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .success {
+            color: #4ade80;
+        }
+
+        .warning {
+            color: #fbbf24;
+        }
+
+        .error {
+            color: #f87171;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .architecture {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .guardrail-table {
+            width: 100%;
+            margin: 15px 0;
+            border-collapse: collapse;
+        }
+
+        .guardrail-table th,
+        .guardrail-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .guardrail-table th {
+            background: rgba(255, 255, 255, 0.1);
+            font-weight: bold;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .tag-success {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+        }
+
+        .tag-danger {
+            background: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ API Chaos Guardian</h1>
+            <p class="tagline">Automated API Drift Detection & Remediation System</p>
+            <div>
+                <span class="badge">🏆 Archestra AI Hackathon</span>
+                <span class="badge">🤖 Multi-Agent System</span>
+                <span class="badge">🛡️ Guardrails-First</span>
+            </div>
+        </header>
+
+        <!-- Latest Workflow Results -->
+        <div class="card">
+            <h2><span class="icon">📊</span> Latest Workflow Results</h2>
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Endpoints Scanned</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number warning">3</div>
+                    <div class="stat-label">Drifts Detected</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number success">1</div>
+                    <div class="stat-label">PRs Created</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number error">2</div>
+                    <div class="stat-label">Issues Escalated</div>
+                </div>
+            </div>
+
+            <div class="workflow">
+                <h3>Workflow Execution</h3>
+                <div class="workflow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>🔍 Discovery Agent</h3>
+                        <p>Scanned 3 endpoints: <code>/users</code>, <code>/posts</code>, <code>/comments</code></p>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>🕵️ Detective Agent</h3>
+                        <p>Found drift on all endpoints - <span class="warning">phone field added</span>, <span
+                                class="error">type mismatches</span></p>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>⚡ Action Agent</h3>
+                        <p><span class="success">1 PR simulated</span> (safe), <span class="error">2 issues
+                                created</span> (breaking changes blocked)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- The Three Agents -->
+        <div class="grid">
+            <div class="card agent-card">
+                <h2><span class="icon">🔍</span> Agent 1: Discovery</h2>
+                <p><strong>Purpose:</strong> Scans live APIs and GitHub repos</p>
+                <div class="code-block">
+                    <strong>Tools:</strong>
+                    • discover_api_endpoints()
+                    • scan_github_repo()
+
+                    <strong>Output:</strong>
+                    {
+                    "endpoint": "/users",
+                    "actual_schema": {
+                    "id": "int",
+                    "name": "str",
+                    "email": "str",
+                    "phone": "str" <span class="warning">← NEW!</span>
+                    }
+                    }
+                </div>
+            </div>
+
+            <div class="card agent-card">
+                <h2><span class="icon">🕵️</span> Agent 2: Detective</h2>
+                <p><strong>Purpose:</strong> Detects drift with LLM analysis</p>
+                <div class="code-block">
+                    <strong>Tools:</strong>
+                    • analyze_drift()
+                    • compare_schemas()
+                    • llm_analyze_breaking_change()
+
+                    <strong>Output:</strong>
+                    {
+                    "drift_detected": true,
+                    "added_fields": ["phone"],
+                    "is_breaking": false,
+                    "recommendation": "AUTO_FIX"
+                    }
+                </div>
+            </div>
+
+            <div class="card agent-card">
+                <h2><span class="icon">⚡</span> Agent 3: Action</h2>
+                <p><strong>Purpose:</strong> Creates PRs with guardrails</p>
+                <div class="code-block">
+                    <strong>Tools:</strong>
+                    • create_pr_for_drift()
+                    • escalate_to_human()
+
+                    <strong>Output:</strong>
+                    {
+                    "action_taken": "PR_CREATED",
+                    "pr_url": "github.com/.../pull/42",
+                    "guardrails_passed": true
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Guardrails -->
+        <div class="card">
+            <h2><span class="icon">🛡️</span> Guardrails in Action</h2>
+            <p>Safety rules that prevent dangerous automation:</p>
+            <table class="guardrail-table">
+                <thead>
+                    <tr>
+                        <th>Change Type</th>
+                        <th>Auto-Fix?</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Add new field</td>
+                        <td><span class="tag tag-success">✅ YES</span></td>
+                        <td>Backward-compatible</td>
+                    </tr>
+                    <tr>
+                        <td>Remove field</td>
+                        <td><span class="tag tag-danger">❌ NO</span></td>
+                        <td>Breaking change</td>
+                    </tr>
+                    <tr>
+                        <td>Change type</td>
+                        <td><span class="tag tag-danger">❌ NO</span></td>
+                        <td>Breaking change</td>
+                    </tr>
+                    <tr>
+                        <td>High severity</td>
+                        <td><span class="tag tag-danger">❌ NO</span></td>
+                        <td>Requires review</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Archestra Execution Trace -->
+        <div class="card">
+            <h2><span class="icon">🔬</span> Archestra Execution Trace</h2>
+            <p><strong>Observability:</strong> Step-by-step execution with policy decisions</p>
+
+            <div class="workflow">
+                <h3>Execution Timeline</h3>
+                <div class="workflow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>📡 Discovery Agent</h3>
+                        <p>Duration: <code>245ms</code> | Status: <span class="success">✅ Success</span></p>
+                        <p style="font-size: 0.85rem; opacity: 0.8;">Input: 3 endpoints | Output: 3 schemas discovered
+                        </p>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>🔍 Detective Agent</h3>
+                        <p>Duration: <code>189ms</code> | Status: <span class="warning">⚠️ Drift Detected</span></p>
+                        <p style="font-size: 0.85rem; opacity: 0.8;">Input: Actual vs documented schemas | Output: 1
+                            drift found</p>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>🛡️ Policy Engine</h3>
+                        <p>Duration: <code>12ms</code> | Status: <span class="success">✅ Evaluated</span></p>
+                        <p style="font-size: 0.85rem; opacity: 0.8;">
+                            <strong>Policies:</strong><br>
+                            • NoAutoMergePolicy: <span class="warning">DENY</span> (requires review)<br>
+                            • BlockBreakingChangesPolicy: <span class="success">ALLOW</span> (non-breaking)<br>
+                            • RequireApprovalForProdPolicy: <span class="success">ALLOW</span> (non-prod)<br>
+                            • RateLimitPolicy: <span class="success">ALLOW</span> (within limits)
+                        </p>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>⚡ Action Agent</h3>
+                        <p>Duration: <code>156ms</code> | Status: <span class="success">✅ PR Simulated</span></p>
+                        <p style="font-size: 0.85rem; opacity: 0.8;">Input: Drift + policy decision | Output: PR created
+                            (simulated)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                <strong>📊 Metrics:</strong>
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px;">
+                    <div>Total Duration: <strong class="success">602ms</strong></div>
+                    <div>Steps Executed: <strong>4</strong></div>
+                    <div>Policy Evaluations: <strong>4</strong></div>
+                    <div>Success Rate: <strong class="success">100%</strong></div>
+                </div>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <p style="font-size: 0.9rem; opacity: 0.8;">
+                    📄 Full trace available in: <code>archestra_trace.json</code>
+                </p>
+            </div>
+        </div>
+
+        <!-- Architecture -->
+        <div class="card">
+            <h2><span class="icon">🏗️</span> System Architecture (with Archestra)</h2>
+            <div class="architecture">
+                ┌─────────────────────────────────────────────────────┐
+                │ ARCHESTRA ORCHESTRATION LAYER │
+                │ • MCPOrchestra Adapter │
+                │ • Policy Enforcement │
+                │ • Execution Tracing │
+                │ • Observability Dashboard │
+                └──────────────────┬──────────────────────────────────┘
+                │
+                ┌───────────┼───────────┐
+                ▼ ▼ ▼
+                ┌────────┐ ┌────────┐ ┌────────┐
+                │Discovery│ │Detective│ │ Action │
+                │ Agent │ │ Agent │ │ Agent │
+                │ (MCP) │ │ (MCP) │ │ (MCP) │
+                └────────┘ └────────┘ └────────┘
+                │ │ │
+                └───────────┼───────────┘
+                ▼
+                ┌───────────────────────┐
+                │ OUTPUTS │
+                │ • GitHub PR/Issues │
+                │ • Execution Trace │
+                │ • Audit Logs │
+                └───────────────────────┘
+            </div>
+        </div>
+
+        <!-- How to Run -->
+        <div class="card">
+            <h2><span class="icon">🚀</span> How to Run</h2>
+            <div class="code-block">
+                <span class="success"># Step 1: Start Demo API (already running!)</span>
+                cd demo-app
+                node server.js
+
+                <span class="success"># Step 2: Run the Guardian</span>
+                python orchestrator.py
+
+                <span class="success"># Or use the convenience script:</span>
+                run_guardian.bat
+            </div>
+            <p style="margin-top: 15px;">
+                <strong>Expected output:</strong> Detects drift on <code>/users</code> endpoint (missing
+                <code>phone</code>
+                field in docs)
+            </p>
+        </div>
+
+        <footer>
+            <p>Built for Archestra AI Hackathon 2025 🏆</p>
+            <p>Phase 1 Complete (Days 1-7) ✅</p>
+        </footer>
+    </div>
+</body>
+
+</html>

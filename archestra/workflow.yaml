@@ -1,0 +1,212 @@
+# API Chaos Guardian - Archestra Integration
+# This workflow defines the orchestration pattern for deploying to Archestra
+
+name: api-drift-detection
+description: "Detects and safely remediates API documentation drift"
+version: "1.0.0"
+
+# Triggers for workflow execution
+triggers:
+  - type: manual
+    description: "Triggered manually via Archestra UI or CLI"
+  
+  - type: webhook
+    endpoint: /api/workflows/api-drift-detection/trigger
+    description: "Triggered via webhook from CI/CD"
+  
+  - type: schedule
+    cron: "0 */6 * * *"  # Every 6 hours
+    description: "Scheduled drift detection"
+
+# MCP Server definitions
+mcp_servers:
+  discovery:
+    name: api-chaos-guardian-discovery
+    description: "Scans live APIs and extracts response schemas"
+    runtime: python
+    entrypoint: agents/discovery/server.py
+    health_check: /health
+    timeout: 30s
+    
+  detective:
+    name: api-chaos-guardian-detective
+    description: "Compares actual schemas with OpenAPI documentation"
+    runtime: python
+    entrypoint: agents/detective/server.py
+    health_check: /health
+    timeout: 60s
+    
+  action:
+    name: api-chaos-guardian-action
+    description: "Creates GitHub PRs or issues based on drift analysis"
+    runtime: python
+    entrypoint: agents/action/server.py
+    health_check: /health
+    timeout: 45s
+    env:
+      - GITHUB_TOKEN: ${secrets.GITHUB_TOKEN}
+
+# Orchestration workflow steps
+steps:
+  # Step 1: Discover API endpoints
+  - id: scan_endpoints
+    name: "Discovery Agent - Scan APIs"
+    server: discovery
+    tool: discover_api_endpoints
+    inputs:
+      base_url: ${workflow.inputs.api_base_url}
+      endpoints: ${workflow.inputs.endpoints}
+    outputs:
+      - name: discovery_results
+        path: $.discovered_endpoints
+    on_failure: abort
+    
+  # Step 2: Analyze drift for each endpoint
+  - id: analyze_drift
+    name: "Detective Agent - Analyze Drift"
+    server: detective
+    tool: analyze_drift
+    depends_on: [scan_endpoints]
+    foreach: ${steps.scan_endpoints.outputs.discovery_results}
+    inputs:
+      actual_schema_json: ${item.schema}
+      openapi_file_path: ${workflow.inputs.openapi_path}
+      endpoint: ${item.endpoint}
+      method: ${item.method}
+    outputs:
+      - name: drift_analysis
+        path: $.analysis
+    on_failure: continue
+    
+  # Step 3: Policy evaluation (orchestration-level)
+  - id: evaluate_policies
+    name: "Policy Engine - Evaluate Guardrails"
+    type: policy_check
+    depends_on: [analyze_drift]
+    policies:
+      - no_auto_merge
+      - block_breaking_changes
+      - require_prod_approval
+      - rate_limit
+    inputs:
+      drift_results: ${steps.analyze_drift.outputs.drift_analysis}
+      endpoint: ${workflow.inputs.target_endpoint}
+      environment: ${workflow.inputs.environment}
+    outputs:
+      - name: policy_decision
+        path: $.decision
+      - name: policy_reasons
+        path: $.reasons
+        
+  # Step 4: Take action based on policy decision
+  - id: remediate
+    name: "Action Agent - Create PR or Issue"
+    server: action
+    tool: create_pr_for_drift
+    depends_on: [evaluate_policies]
+    condition: ${steps.evaluate_policies.outputs.policy_decision != 'deny'}
+    inputs:
+      drift_analysis_json: ${steps.analyze_drift.outputs.drift_analysis}
+      repo_name: ${workflow.inputs.repo_name}
+      openapi_file_path: ${workflow.inputs.openapi_path}
+      policy_decision: ${steps.evaluate_policies.outputs.policy_decision}
+    outputs:
+      - name: action_result
+        path: $.result
+    on_failure: notify
+
+# Policy definitions (orchestration-level)
+policies:
+  no_auto_merge:
+    name: "No Auto-Merge Policy"
+    description: "All PRs require human review before merge"
+    enabled: true
+    action: deny_auto_merge
+    
+  block_breaking_changes:
+    name: "Block Breaking Changes Policy"
+    description: "Escalate breaking changes to issues for manual review"
+    enabled: true
+    condition: drift_analysis.is_breaking == true
+    action: escalate_to_issue
+    severity: critical
+    
+  require_prod_approval:
+    name: "Production Approval Required"
+    description: "Production endpoints require explicit approval"
+    enabled: true
+    condition: environment == 'production'
+    patterns:
+      - "/api/v1/*"
+      - "/prod/*"
+    action: require_approval
+    approvers:
+      - "@api-team"
+      
+  rate_limit:
+    name: "Rate Limit Policy"
+    description: "Prevent PR spam"
+    enabled: true
+    max_actions: 10
+    window: 1h
+    scope: repository
+
+# Observability configuration
+observability:
+  tracing:
+    enabled: true
+    export_format: json
+    output_path: ./archestra_trace.json
+    
+  metrics:
+    enabled: true
+    collect:
+      - execution_time
+      - step_duration
+      - policy_evaluations
+      - success_rate
+      
+  logging:
+    level: INFO
+    include_inputs: true
+    include_outputs: true
+    redact_secrets: true
+
+# Notifications
+notifications:
+  on_breaking_change:
+    type: slack
+    channel: "#api-alerts"
+    message: "🚨 Breaking API change detected: ${drift_analysis.endpoint}"
+    
+  on_success:
+    type: email
+    to: "api-team@company.com"
+    subject: "API Drift Report - ${workflow.run_id}"
+
+# Workflow inputs schema
+inputs:
+  api_base_url:
+    type: string
+    required: true
+    description: "Base URL of the API to scan"
+    
+  endpoints:
+    type: array
+    required: true
+    description: "List of endpoints to check"
+    
+  openapi_path:
+    type: string
+    required: true
+    description: "Path to OpenAPI specification file"
+    
+  repo_name:
+    type: string
+    required: true
+    description: "GitHub repository name"
+    
+  environment:
+    type: string
+    default: "development"
+    enum: [development, staging, production]

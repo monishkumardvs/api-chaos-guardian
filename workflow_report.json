@@ -1,0 +1,297 @@
+{
+  "workflow": "api-chaos-guardian",
+  "timestamp": "2026-02-03T22:30:24.297820",
+  "summary": {
+    "endpoints_scanned": 3,
+    "drifts_detected": 3,
+    "actions_taken": 3,
+    "prs_created": 1,
+    "issues_created": 2
+  },
+  "discovery_results": [
+    {
+      "endpoint": "/users",
+      "status": 200,
+      "actual_schema": {
+        "type": "array",
+        "items": {
+          "id": "int",
+          "name": "str",
+          "email": "str",
+          "phone": "str"
+        }
+      },
+      "raw_sample": [
+        {
+          "id": 1,
+          "name": "Alice",
+          "email": "alice@example.com",
+          "phone": "123-456-7890"
+        },
+        {
+          "id": 2,
+          "name": "Bob",
+          "email": "bob@example.com"
+        }
+      ],
+      "success": true
+    },
+    {
+      "endpoint": "/posts",
+      "status": 200,
+      "actual_schema": {
+        "type": "array",
+        "items": {
+          "id": "int",
+          "title": "str",
+          "content": "str",
+          "authorId": "int"
+        }
+      },
+      "raw_sample": [
+        {
+          "id": 1,
+          "title": "Hello World",
+          "content": "First post",
+          "authorId": 1
+        }
+      ],
+      "success": true
+    },
+    {
+      "endpoint": "/comments",
+      "status": 200,
+      "actual_schema": {
+        "type": "array",
+        "items": {
+          "id": "int",
+          "postId": "int",
+          "text": "str",
+          "authorId": "int"
+        }
+      },
+      "raw_sample": [
+        {
+          "id": 1,
+          "postId": 1,
+          "text": "Great post!",
+          "authorId": 2
+        }
+      ],
+      "success": true
+    }
+  ],
+  "drift_analyses": [
+    {
+      "endpoint": "/users",
+      "drift_detected": true,
+      "documented_schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "actual_schema": {
+        "type": "array",
+        "items": {
+          "id": "int",
+          "name": "str",
+          "email": "str",
+          "phone": "str"
+        }
+      },
+      "differences": {
+        "added_fields": [
+          "phone"
+        ],
+        "removed_fields": [],
+        "type_changes": [
+          {
+            "field": "id",
+            "actual": "int",
+            "documented": "integer"
+          },
+          {
+            "field": "name",
+            "actual": "str",
+            "documented": "string"
+          },
+          {
+            "field": "email",
+            "actual": "str",
+            "documented": "string"
+          }
+        ]
+      },
+      "severity": "HIGH",
+      "is_breaking_change": true,
+      "llm_reasoning": "Removed fields or type changes are breaking changes that will affect existing clients.",
+      "recommendation": "ESCALATE"
+    },
+    {
+      "endpoint": "/posts",
+      "drift_detected": true,
+      "documented_schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "title": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "authorId": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "actual_schema": {
+        "type": "array",
+        "items": {
+          "id": "int",
+          "title": "str",
+          "content": "str",
+          "authorId": "int"
+        }
+      },
+      "differences": {
+        "added_fields": [],
+        "removed_fields": [],
+        "type_changes": [
+          {
+            "field": "id",
+            "actual": "int",
+            "documented": "integer"
+          },
+          {
+            "field": "title",
+            "actual": "str",
+            "documented": "string"
+          },
+          {
+            "field": "content",
+            "actual": "str",
+            "documented": "string"
+          },
+          {
+            "field": "authorId",
+            "actual": "int",
+            "documented": "integer"
+          }
+        ]
+      },
+      "severity": "HIGH",
+      "is_breaking_change": true,
+      "llm_reasoning": "Removed fields or type changes are breaking changes that will affect existing clients.",
+      "recommendation": "ESCALATE"
+    },
+    {
+      "endpoint": "/comments",
+      "drift_detected": true,
+      "documented_schema": {},
+      "actual_schema": {
+        "type": "array",
+        "items": {
+          "id": "int",
+          "postId": "int",
+          "text": "str",
+          "authorId": "int"
+        }
+      },
+      "differences": {
+        "added_fields": [
+          "id",
+          "postId",
+          "text",
+          "authorId"
+        ],
+        "removed_fields": [],
+        "type_changes": []
+      },
+      "severity": "MEDIUM",
+      "is_breaking_change": false,
+      "llm_reasoning": "Adding new fields is backward-compatible. Existing clients will ignore unknown fields.",
+      "recommendation": "AUTO_FIX"
+    }
+  ],
+  "actions": [
+    {
+      "action_taken": "ISSUE_CREATED",
+      "requires_approval": true,
+      "issue_title": "API Drift: /users requires review",
+      "issue_body": "## \ud83d\udea8 API Drift Detected - Human Review Required\n\n**Endpoint:** `/users`\n**Reason:** Breaking change detected - requires human review\n\n### Changes Detected:\n- **Added fields:** ['phone']\n- **Removed fields:** []\n- **Type changes:** [{'field': 'id', 'actual': 'int', 'documented': 'integer'}, {'field': 'name', 'actual': 'str', 'documented': 'string'}, {'field': 'email', 'actual': 'str', 'documented': 'string'}]\n\n### Analysis:\n- **Severity:** HIGH\n- **Breaking Change:** True\n\n### LLM Reasoning:\nRemoved fields or type changes are breaking changes that will affect existing clients.\n\n### Action Required:\nPlease review this change and manually update the OpenAPI documentation if appropriate.\n\n---\n*Generated by API Chaos Guardian*\n",
+      "repo": "demo/api-chaos-guardian",
+      "guardrails_blocked": true,
+      "reason": "Breaking change detected - requires human review"
+    },
+    {
+      "action_taken": "ISSUE_CREATED",
+      "requires_approval": true,
+      "issue_title": "API Drift: /posts requires review",
+      "issue_body": "## \ud83d\udea8 API Drift Detected - Human Review Required\n\n**Endpoint:** `/posts`\n**Reason:** Breaking change detected - requires human review\n\n### Changes Detected:\n- **Added fields:** []\n- **Removed fields:** []\n- **Type changes:** [{'field': 'id', 'actual': 'int', 'documented': 'integer'}, {'field': 'title', 'actual': 'str', 'documented': 'string'}, {'field': 'content', 'actual': 'str', 'documented': 'string'}, {'field': 'authorId', 'actual': 'int', 'documented': 'integer'}]\n\n### Analysis:\n- **Severity:** HIGH\n- **Breaking Change:** True\n\n### LLM Reasoning:\nRemoved fields or type changes are breaking changes that will affect existing clients.\n\n### Action Required:\nPlease review this change and manually update the OpenAPI documentation if appropriate.\n\n---\n*Generated by API Chaos Guardian*\n",
+      "repo": "demo/api-chaos-guardian",
+      "guardrails_blocked": true,
+      "reason": "Breaking change detected - requires human review"
+    },
+    {
+      "action_taken": "SIMULATED_PR",
+      "message": "No GITHUB_TOKEN found - simulating PR creation",
+      "would_create_pr": true,
+      "pr_details": {
+        "title": "docs: Update /comments schema documentation",
+        "body": "## \ud83d\udcdd API Documentation Update\n\n**Endpoint:** `/comments`\n\n### Changes\nThis PR updates the OpenAPI documentation to match the actual API implementation.\n\n**Added fields:**\n- `id`\n- `postId`\n- `text`\n- `authorId`\n\n### Analysis\n- **Severity:** MEDIUM\n- **Breaking Change:** No\n- **Recommendation:** Auto-fix approved\n\n### Reasoning\nAdding new fields is backward-compatible. Existing clients will ignore unknown fields.\n\n---\n\ud83e\udd16 *Auto-generated by API Chaos Guardian*\n\u2705 *Guardrails passed - safe to merge*\n",
+        "labels": [
+          "documentation",
+          "api-drift",
+          "auto-generated"
+        ]
+      },
+      "guardrails_passed": true
+    }
+  ],
+  "logs": [
+    "[INFO] \ud83d\ude80 Starting API Chaos Guardian Workflow",
+    "[INFO] ============================================================",
+    "[INFO] \n\ud83d\udce1 STEP 1: API Discovery",
+    "[INFO] Scanning endpoints at http://localhost:3000",
+    "[INFO] \u2705 Discovered 3 endpoints",
+    "[INFO] \n\ud83d\udd0d STEP 2: Drift Detection",
+    "[INFO] Analyzing /users...",
+    "[WARN] \ud83d\udea8 DRIFT DETECTED: /users",
+    "[INFO] Analyzing /posts...",
+    "[WARN] \ud83d\udea8 DRIFT DETECTED: /posts",
+    "[INFO] Analyzing /comments...",
+    "[WARN] \ud83d\udea8 DRIFT DETECTED: /comments",
+    "[INFO] \n\u26a1 STEP 3: Taking Action (3 drifts found)",
+    "[INFO] Processing /users...",
+    "[WARN] \u26a0\ufe0f  Issue created (guardrails blocked auto-fix)",
+    "[INFO] Processing /posts...",
+    "[WARN] \u26a0\ufe0f  Issue created (guardrails blocked auto-fix)",
+    "[INFO] Processing /comments...",
+    "[INFO] \u2705 PR simulated (no GitHub token)",
+    "[INFO] \n============================================================",
+    "[INFO] \ud83d\udcca WORKFLOW COMPLETE - SUMMARY",
+    "[INFO] ============================================================",
+    "[INFO] Endpoints scanned: 3",
+    "[INFO] Drifts detected: 3",
+    "[INFO] PRs created: 1",
+    "[INFO] Issues created: 2"
+  ]
+}

@@ -1,0 +1,45 @@
+# Archestra Configuration for API Chaos Guardian
+# MCP Server connections and orchestration settings
+
+mcp_servers:
+  discovery:
+    command: python
+    args:
+      - agents/discovery/server.py
+    description: "Scans live API endpoints and extracts actual schemas"
+  
+  detective:
+    command: python
+    args:
+      - agents/detective/server.py
+    description: "Compares actual vs documented schemas to detect drift"
+  
+  action:
+    command: python
+    args:
+      - agents/action/server.py
+    description: "Creates PRs or escalates based on guardrails"
+
+# Orchestration-level policies
+policies:
+  no_auto_merge:
+    enabled: true
+    description: "Never auto-merge PRs - always require human review"
+  
+  block_breaking_changes:
+    enabled: true
+    description: "Escalate breaking changes to GitHub issues"
+  
+  require_approval_for_prod:
+    enabled: true
+    description: "Production APIs require manual approval"
+    prod_patterns:
+      - "/api/v1/*"
+      - "/prod/*"
+
+# Observability settings
+observability:
+  trace_enabled: true
+  trace_output: "archestra_trace.json"
+  log_level: "INFO"
+  dashboard_port: 8080
